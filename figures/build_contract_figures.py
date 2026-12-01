@@ -1,4 +1,4 @@
-"""Render V3 figures from the executed, unfiltered result tables."""
+"""Plot the contract and implementation studies."""
 from pathlib import Path
 import csv
 import os
@@ -8,13 +8,14 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 ROOT=Path(__file__).resolve().parents[1]
-DATA=Path(os.environ.get('QRU_V3_DATA_DIR',ROOT/'reference_data/v3'));OUT=ROOT/'outputs/figures/v3'
+DATA = Path(os.environ.get('QRU_DATA_DIR', ROOT/'reference_data')) / 'contracts'
+OUT = ROOT/'outputs/figures'
 COLORS=['#234f75','#c46a27','#207c6e']
 POLICIES=[('fresh','Fresh work'),('shared','Shared work'),('shared_phase_pi','Shared + workspace Z')]
 
 def read(name):
-    path=ROOT/'reference_data/channel_study/precision.csv' if name=='legacy_precision.csv' else DATA/name
-    return list(csv.DictReader(path.open()))
+    with (DATA/name).open(newline='') as stream:
+        return list(csv.DictReader(stream))
 def val(rows,key):return np.array([float(r[key]) for r in rows])
 def finish(fig,name):
     for ax in fig.axes:ax.grid(alpha=.16);ax.spines[['top','right']].set_visible(False)
@@ -43,7 +44,7 @@ def main():
         assert len(group)==7
         axes[1].plot(range(1,8),val(group,'choi_error'),'o-',color=color,ms=4,label=label)
     axes[1].set(yscale='log',xlabel='New evaluation model',title='(b) Independent models',xticks=[1,3,5,7])
-    finish(fig,'v3_memory')
+    finish(fig,'polynomial_workspace')
 
     fig,axes=plt.subplots(1,2,figsize=(6.7,2.65))
     rows=read('amortization_resources.csv');positions=np.arange(2);width=.32
@@ -60,7 +61,7 @@ def main():
     axes[1].plot(val(group,'uses'),val(group,'selected_certificate'),'s-',label='Selected renewal',color=COLORS[2],ms=4)
     axes[1].set(yscale='log',xlabel='Calls',ylabel='Channel certificate',title='(b) Target dimension four')
     axes[1].legend(fontsize=8)
-    finish(fig,'v3_design')
+    finish(fig,'reuse_and_certification')
 
     fig,ax=plt.subplots(figsize=(5.6,2.8));rows=read('fibre.csv')
     for init,label,color in [('prepared','Prepared',COLORS[0]),('zero','Invariant',COLORS[2])]:
@@ -68,7 +69,7 @@ def main():
         assert len(group)==9
         ax.plot(range(1,10),val(group,'fibre_choi_sensitivity'),'o-',label=label,color=color,ms=4)
     ax.set(xlabel='Evaluation model',ylabel='Normalized Choi sensitivity',title='Input mixing');ax.legend(fontsize=8)
-    finish(fig,'v3_geometry')
+    finish(fig,'invariant_preparation')
 
     fig,ax=plt.subplots(figsize=(5.6,2.8));rows=read('inverse.csv')
     for mode,label,color in [('paired','Matched error',COLORS[2]),('mismatch','Inverse mismatch',COLORS[1]),('drift','Call-dependent drift',COLORS[0])]:
@@ -79,7 +80,7 @@ def main():
             ys.append(max(1e-14,val(group,'choi_error').mean()))
         ax.plot(xs,ys,'o-',label=label,color=color,ms=4)
     ax.set(xscale='log',yscale='log',xlabel='Perturbation strength',ylabel='Normalized Choi witness',title='Eight-call echo');ax.legend(fontsize=7)
-    finish(fig,'v3_inverse')
+    finish(fig,'inverse_perturbations')
 
     fig,ax=plt.subplots(figsize=(5.6,2.8));rows=read('precision.csv')
     for method,label,color in [('qpe_prepared','Numeric QPE',COLORS[0]),('gqsp','GQSP',COLORS[1])]:
@@ -91,44 +92,8 @@ def main():
             lower.append(errors.mean()-errors.min());upper.append(errors.max()-errors.mean())
         ax.errorbar(xs,ys,yerr=[lower,upper],fmt='o-',capsize=3,label=label,color=color,ms=4)
     ax.set(xscale='log',yscale='log',xlabel='Preparation / inverse calls',ylabel='Full diamond upper bound',title='Single rotation');ax.legend(fontsize=8)
-    finish(fig,'v3_precision')
+    finish(fig,'rotation_precision')
 
-    fig,ax=plt.subplots(figsize=(5.6,2.8));rows=read('legacy_precision.csv')
-    for m,color,marker in [(3,COLORS[1],'s'),(4,COLORS[2],'^'),(5,COLORS[0],'o')]:
-        for window,style in [('sine','-'),('tophat','--')]:
-            ys=[]
-            for b in [2,4,6,8]:
-                group=[r for r in rows if int(r['phase_bits'])==m and int(r['magnitude_bits'])==b and r['window']==window]
-                assert len(group)==6
-                ys.append(val(group,'diamond_upper').mean())
-            label=f'm={m}, '+('sine' if window=='sine' else 'uniform')
-            ax.plot([2,4,6,8],ys,marker+style,color=color,label=label,ms=4)
-    ax.set(yscale='log',xlabel='Magnitude bits',ylabel='Mean full diamond error',title='Numerical allocation')
-    ax.legend(fontsize=7,ncol=2)
-    finish(fig,'v3_bits')
-    # Keep the V2 numerical-allocation study visible beside the V3 geometry.
-    fig,axes=plt.subplots(1,2,figsize=(6.7,2.65))
-    rows=read('legacy_precision.csv')
-    for m,color,marker in [(3,COLORS[1],'s'),(4,COLORS[2],'^'),(5,COLORS[0],'o')]:
-        for window,style in [('sine','-'),('tophat','--')]:
-            ys=[]
-            for b in [2,4,6,8]:
-                group=[r for r in rows if int(r['phase_bits'])==m and int(r['magnitude_bits'])==b and r['window']==window]
-                assert len(group)==6
-                ys.append(val(group,'diamond_upper').mean())
-            axes[0].plot([2,4,6,8],ys,marker+style,color=color,
-                         label=f'$m={m}$' if window=='sine' else None,ms=3)
-    axes[0].set(yscale='log',xlabel='Magnitude bits',ylabel='Mean full diamond error',
-                title='(a) Numerical precision',xticks=[2,4,6,8])
-    axes[0].legend(fontsize=7)
-    rows=read('fibre.csv')
-    for init,label,color in [('prepared','Prepared',COLORS[0]),('zero','Invariant',COLORS[2])]:
-        group=sorted([r for r in rows if r['initialization']==init and r['protocol']=='mixed' and r['phase_bits']=='3' and r['uses']=='4'],key=lambda r:int(r['seed']))
-        assert len(group)==9
-        axes[1].plot(range(1,10),val(group,'fibre_choi_sensitivity'),'o-',label=label,color=color,ms=3)
-    axes[1].set(xlabel='Evaluation model',ylabel='Normalized Choi sensitivity',
-                title='(b) Input mixing',xticks=[1,3,5,7,9])
-    axes[1].legend(fontsize=8)
-    finish(fig,'v3_interface')
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    main()

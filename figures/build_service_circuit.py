@@ -1,12 +1,12 @@
-"""Vector explanations of the V3 service and its workspace contracts."""
+"""Draw the numerical score service and its controlled reflections."""
 from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle, Ellipse
+from matplotlib.patches import FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT/'outputs/figures/v3'
+OUT = ROOT/'outputs/figures'
 NAVY, TEAL, GOLD, GRAY = '#234f75', '#207c6e', '#b16727', '#657582'
 PALE = {NAVY: '#f0f5fa', TEAL: '#eef7f4', GOLD: '#fcf4eb', GRAY: '#f4f6f8'}
 
@@ -25,63 +25,11 @@ def box(ax, x, y, width, height, text, color=NAVY, size=11, dash=False):
     ax.text(x, y, text, ha='center', va='center', fontsize=size, zorder=4)
 
 
-def arrow(ax, start, end, color=GRAY, rad=0):
-    ax.add_patch(FancyArrowPatch(start, end, arrowstyle='-|>', mutation_scale=11,
-        lw=1.2, color=color, connectionstyle=f'arc3,rad={rad}', zorder=2))
-
-
 def save(fig, name):
     for ext in ['pdf', 'png']:
         fig.savefig(OUT/f'{name}.{ext}', bbox_inches='tight', pad_inches=.045,
                     dpi=180, facecolor='white')
     plt.close(fig)
-
-
-def overview():
-    fig, ax = plt.subplots(figsize=(7.4, 3.6))
-    fig.subplots_adjust(left=.015, right=.985, top=.98, bottom=.02)
-    ax.set(xlim=(0, 100), ylim=(0, 54)); ax.axis('off')
-    xs = [12, 37, 62, 87]
-    for x in xs:
-        ax.add_patch(Circle((x, 39.5), 9.5, fc='#f2f6f9', ec='none'))
-    for x in [22.5, 47.5, 72.5]:
-        arrow(ax, (x, 39.5), (x+4.3, 39.5), NAVY)
-    # The preparation retains geometry beyond its scalar readout.
-    ax.add_patch(Circle((12, 39.5), 5.4, fill=False, ec=TEAL, lw=1.3))
-    ax.add_patch(Ellipse((12, 39.5), 10.8, 3.7, fill=False, ec=TEAL, lw=.9))
-    ax.plot([12, 12], [34.1, 44.9], color=TEAL, lw=.7, alpha=.6)
-    arrow(ax, (12, 39.5), (15.3, 43.5), TEAL)
-    ax.text(12, 51.7, r'$\sum_x c_x|x\rangle$', ha='center', va='center', fontsize=11)
-    # A word and a polynomial are two implementations of the same service.
-    for i, h in enumerate([1.4, 3.8, 6, 4.7, 2.2]):
-        ax.add_patch(FancyBboxPatch((30.8+2.1*i, 35), 1.35, h,
-            boxstyle='round,pad=0,rounding_size=.2', fc=TEAL, ec='none'))
-    import numpy as np
-    x = np.linspace(31, 43, 60)
-    ax.plot(x, 43-1.2*np.cos((x-31)*np.pi/12), color=GOLD, lw=1.5)
-    ax.text(37, 51.7, 'QPE / GQSP', ha='center', va='center', fontsize=11)
-    ax.add_patch(Circle((62, 39.5), 5.4, fill=False, ec=GOLD, lw=1.3))
-    ax.add_patch(Ellipse((62, 39.5), 10.8, 3.7, fill=False, ec=GOLD, lw=.9))
-    arrow(ax, (62, 39.5), (65.4, 42.6), GOLD)
-    arrow(ax, (56.7, 44.4), (66.6, 44.9), GOLD, rad=-.45)
-    ax.text(62, 51.7, r'$V_j(s_x)$', ha='center', va='center', fontsize=11)
-    for x, y, c in [(84.8, 38.8, TEAL), (89.1, 38.8, TEAL),
-                    (84.8, 35, TEAL), (89.1, 35, GOLD)]:
-        ax.add_patch(Circle((x, y), 1.15, fc=c, ec='none'))
-    arrow(ax, (92.5, 42), (82, 42), NAVY, rad=.6)
-    ax.text(87, 51.7, 'Workspace return', ha='center', va='center', fontsize=10.1)
-    for x, title, detail in zip(xs, ['Prepare', 'Encode', 'Control', 'Handle work'],
-        ['QRU circuit and lift', 'Word or polynomial', 'Retain input and target', 'Keep, renew or phase']):
-        ax.text(x, 27.6, title, ha='center', weight='bold', fontsize=11)
-        ax.text(x, 23.5, detail, ha='center', fontsize=9.5)
-    ax.plot([1, 99], [20.5, 20.5], color='#dce4ea', lw=.8)
-    for x, title, detail, c in [
-        (16, 'Preparation geometry', 'Fibre covariance\nInvariant initialization', TEAL),
-        (50, 'One-call contract', 'Clean action and leakage\nLiteral workspace return', NAVY),
-        (84, 'Protocol certificate', 'Interventions and memory\nSelected renewal boundaries', GOLD)]:
-        ax.text(x, 16.3, title, ha='center', weight='bold', fontsize=10.4, color=c)
-        ax.text(x, 8.5, detail, ha='center', va='center', fontsize=10, linespacing=1.6)
-    save(fig, 'v3_framework')
 
 
 def wire(ax, y, label, start=17, end=96, bundle=False):
@@ -135,12 +83,11 @@ def circuits():
     controlled(ax, 65, 6.05, 2.1, '$Z$', NAVY, 8)
     gate(ax, 84, [4.2, 2.1], '$A_X$', TEAL, 13)
     ax.text(58, .35, 'The phase bit controls the reflections only', ha='center', fontsize=9.7)
-    save(fig, 'v3_circuits')
+    save(fig, 'score_service')
 
 
 def main():
     setup()
-    overview()
     circuits()
 
 

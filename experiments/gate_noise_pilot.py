@@ -16,12 +16,11 @@ from qru_registerization.protocol_circuits import alternating_protocol
 from qru_registerization.qru import random_qru_params
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = Path(os.environ.get("QRU_RESULTS_DIR", ROOT / "outputs/results")) / "process_study"
+RESULTS = Path(os.environ.get("QRU_RESULTS_DIR", ROOT / "outputs/results"))
 
 
 def run(optimized=False):
-    global OUT
-    if optimized:OUT=OUT.parent/'v3/noise'
+    OUT = RESULTS / ('contracts/noise' if optimized else 'process_study')
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     axis = [0.3, -0.4, np.sqrt(0.75)]

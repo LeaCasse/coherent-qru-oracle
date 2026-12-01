@@ -1,8 +1,6 @@
 """Minimal vector overview; all graphical elements are schematic."""
-import os
 from pathlib import Path
 from paper_theme import export
-import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -45,12 +43,10 @@ arrow((17.8,10.5),(20.2,10.5),NAVY,1)
 arrow((46,10.5),(54,10.5),OCHRE,1.8,rad=.75)
 arrow((54,10.5),(46,10.5),NAVY,1.8,rad=.75)
 text(50,10.5,r'$W$',13)
-ax.add_patch(Circle((77,10.5),3,fill=False,ec=TEAL,lw=1.4))
-ax.add_patch(Ellipse((77,10.5),2.5,7,angle=25,fill=False,ec=OCHRE,lw=1.4))
-text(77,10.5,r'$q$',11)
-arrow((80.5,10.5),(82,10.5),GRAY,1)
-bloch(85,10.5,2.3,TEAL)
-text(85,6.3,r'$\boldsymbol{r}$',9)
-for x,s,col in [(19,'Channel error',NAVY),(50,'Workspace memory',OCHRE),(81,'Quaternion fibre',TEAL)]:text(x,1.5,s,11,col,weight='bold')
+ax.add_patch(Wedge((81,10.5),4.5,270,360,fc=OCHRE,ec='none',alpha=.15))
+bloch(81,10.5,4.5,TEAL)
+ax.add_patch(Ellipse((81,10.5),2.7,9,angle=28,fill=False,ec=OCHRE,lw=1.2))
+arrow((81,10.5),(83.6,13.7),TEAL,1.5)
+for x,s,col in [(19,'Channel error',NAVY),(50,'Workspace memory',OCHRE),(81,'Fibre boundary',TEAL)]:text(x,1.5,s,11,col,weight='bold')
 for ext in ['pdf','svg','png']:export(fig,ROOT/f'outputs/figures/00_research_overview.{ext}',dpi=240,facecolor='white')
 plt.close(fig)

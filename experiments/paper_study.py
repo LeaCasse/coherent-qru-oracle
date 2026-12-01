@@ -1,4 +1,4 @@
-"""V3 campaigns with recorded configurations and separate output tables.
+"""Experiments on score-oracle contracts and their implementations.
 
 Run: PYTHONPATH=src OPENBLAS_NUM_THREADS=1 python experiments/paper_study.py --stage all
 No experiment discards a model because an architecture performs poorly.
@@ -21,7 +21,7 @@ from qru_registerization.direct_qsp import make_gqsp_plan,branch_dilation,gqsp_s
 from qru_registerization.dilation_tools import branch_kraus,sequence_channel,channel_metrics
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'outputs/results/v3'
+OUT = ROOT/'outputs/results/contracts'
 AXIS=[.3,-.4,np.sqrt(.75)]
 Z=np.diag([1.,-1.]);X=np.array([[0.,1.],[1.,0.]]);Y=np.array([[0.,-1j],[1j,0.]])
 MODELS=[(2,s) for s in range(900,906)]+[(4,s) for s in range(1000,1003)]

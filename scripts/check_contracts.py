@@ -1,4 +1,4 @@
-"""Check the frozen V3 data and the numerical claims used in the manuscript."""
+"""Check the saved contract data and the numerical claims used in the manuscript."""
 from pathlib import Path
 import csv
 import hashlib
@@ -6,7 +6,7 @@ import json
 import math
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT/'reference_data/v3'
+DATA = ROOT/'reference_data/contracts'
 
 
 def read(name):
@@ -55,11 +55,27 @@ def main():
         value = mean(rows, 'choi_error')
         assert math.isclose(value, expected, abs_tol=1e-10)
         validation[policy] = value
+    reflection = read('reflection_resources/resources.csv')
+    assert len(reflection) == 24
+    assert max(float(r['estimator_entry_residual']) for r in reflection) < 1e-10
+    costs = {(r['construction'], r['encoding']): int(r['cx'])
+             for r in reflection if r['phase_bits'] == '5'}
+    assert costs['controlled_preparation', 'multiplex4'] == 10726
+    assert costs['reflections', 'multiplex4'] == 1302
+    assert costs['controlled_preparation', 'signed4'] == 11672
+    assert costs['reflections', 'signed4'] == 2248
+    audit = read('renewal_partition_audit/budgets.csv')
+    assert len(audit) == 234
+    assert all(float(r['selected_choi']) <= float(r['certificate']) + 1e-10 for r in audit)
+    nontrivial = [r for r in audit if int(r['feasible']) > 1]
+    optimal = sum(float(r['regret']) <= 1e-10 for r in nontrivial)
+    assert (optimal, len(nontrivial)) == (183, 198)
     output = ROOT/'outputs'
     output.mkdir(exist_ok=True)
     result = {'rows':counts, 'single_call_diamond_upper_mean':single,
-              'new_model_choi_mean':validation, 'invariant_fibre_sensitivity':sensitivity}
-    (output/'v3_values.json').write_text(json.dumps(result, indent=2)+'\n')
+              'new_model_choi_mean':validation, 'invariant_fibre_sensitivity':sensitivity,
+              'optimal_choi_partitions': optimal, 'budgets_with_multiple_partitions': len(nontrivial)}
+    (output/'contract_values.json').write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result, indent=2))
 
 
